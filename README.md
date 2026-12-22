@@ -4,9 +4,7 @@ A small web app for translating between Japanese and English, or Japanese and Si
 Conversations are split into sessions, and every translation is sent to the LLM together with the session's earlier exchanges,
 so proper nouns and domain terms stay consistent within a session.
 
-Translation is done by any LLM server that exposes an OpenAI-compatible API (`/v1/models` and `/v1/chat/completions`),
-such as a local model served with vLLM or llama.cpp, or by PLaMo 3 Translate (`/v1/models` and `/v1/completions`).
-Each provider keeps its own URL, API key and model, so switching between them in the Settings dialog needs no retyping.
+Translation is done by a PLaMo 3 Translate server (`/v1/models` and `/v1/completions`).
 
 ## Features
 
@@ -23,7 +21,7 @@ The UI is in Japanese.
 ## Requirements
 
 - Node.js 22 or later (no npm dependencies)
-- An LLM server with an OpenAI-compatible API (such as a local vLLM / llama.cpp server or a PLaMo 3 Translate server)
+- A PLaMo 3 Translate server
 
 ## Getting started
 
@@ -32,7 +30,7 @@ cp config.example.json config.json
 npm start
 ```
 
-Open `http://localhost:8787`, then use 設定 (Settings) in the bottom-left corner to pick a provider, enter its URL (and API key if required), run the connection test, and save.
+Open `http://localhost:8787`, then use 設定 (Settings) in the bottom-left corner to enter the server's URL (and API key if required), run the connection test, and save.
 Without a `config.json` the server starts with the defaults below and creates the file the first time settings are saved.
 
 ## Configuration
@@ -45,17 +43,17 @@ Both this file and the translation history (`data/`) are ignored by git.
 | `host` | `0.0.0.0` | Address to listen on |
 | `port` | `8787` | Port to listen on |
 | `dataFile` | `data/db.json` | Where sessions and history are stored |
-| `settings.provider` | `local` | Provider used for translation: `local` or `plamo` |
-| `settings.providers.<id>.baseUrl` | `http://localhost:8000/v1` (`local`), `http://100.87.28.124:8080/v1` (`plamo`) | Base URL of the API, up to `/v1` |
+| `settings.provider` | `plamo` | Provider used for translation; `plamo` is the only one defined |
+| `settings.providers.<id>.baseUrl` | `http://100.87.28.124:8080/v1` (`plamo`) | Base URL of the API, up to `/v1` |
 | `settings.providers.<id>.apiKey` | empty | Optional; never sent to the browser |
 | `settings.providers.<id>.model` | empty | When empty, the first model from `/models` is used |
 | `settings.temperature` | `0.3` | Sampling temperature (not used by `plamo`) |
-| `settings.enableThinking` | `true` | Sent as `chat_template_kwargs.enable_thinking` to `local` (not used by `plamo`) |
+| `settings.enableThinking` | `true` | Thinking mode (not used by `plamo`) |
 | `settings.reasoningEffort` | empty | `low`, `medium`, `high` or `max`; not sent when empty, when thinking is off, or for `plamo` |
 | `settings.contextMessages` | `30` | Number of recent messages passed as context |
 
 `settings` can also be changed from the Settings dialog, which writes the values back to `config.json`.
-A `config.json` from an earlier version with flat `settings.baseUrl`, `apiKey` and `model` keys is read as the `local` provider and rewritten in the new shape on the next save.
+A `config.json` from an earlier version with flat `settings.baseUrl`, `apiKey` and `model` keys is still accepted, but those keys are ignored.
 Changes to `host`, `port` and `dataFile` take effect after a restart.
 
 ## Project layout

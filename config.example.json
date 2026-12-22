@@ -3,13 +3,8 @@
   "port": 8787,
   "dataFile": "data/db.json",
   "settings": {
-    "provider": "local",
+    "provider": "plamo",
     "providers": {
-      "local": {
-        "baseUrl": "http://localhost:8000/v1",
-        "apiKey": "",
-        "model": ""
-      },
       "plamo": {
         "baseUrl": "http://100.87.28.124:8080/v1",
         "apiKey": "",

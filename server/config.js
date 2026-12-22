@@ -13,16 +13,13 @@ const DEFAULTS = {
   },
 };
 
-// Older config files kept a single endpoint as flat settings.baseUrl/apiKey/model; they belong to the local provider.
+// Older config files kept a single endpoint as flat settings.baseUrl/apiKey/model; those keys are dropped.
 function loadSettings(saved = {}) {
   const { baseUrl, apiKey, model, provider, providers: savedProviders = {}, ...rest } = saved;
-  const legacy = Object.fromEntries(
-    Object.entries({ baseUrl, apiKey, model }).filter(([, value]) => value !== undefined),
-  );
   const providers = Object.fromEntries(
     Object.entries(PROVIDERS).map(([id, p]) => [
       id,
-      { apiKey: '', ...p.defaults, ...(id === DEFAULT_PROVIDER ? legacy : {}), ...savedProviders[id] },
+      { apiKey: '', ...p.defaults, ...savedProviders[id] },
     ]),
   );
   return {
